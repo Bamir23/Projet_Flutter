@@ -9,6 +9,7 @@ GameState newGame() => GameState(
     );
 
 void main() {
+  captureTests();
   test('Le semis revient au trou 0 après le trou 11', () {
     final game = newGame();
     game.turn = PlayerSide.nord;
@@ -32,5 +33,20 @@ void main() {
     expect(last, 1);
     expect(game.board[0], 0);
     expect(game.board[1], 6);
+  });
+}
+
+void captureTests() {
+  test('Rafle sur les trous 8, 7 et 6', () {
+    final game = newGame();
+    game.board.setAll(3, [5, 3, 2, 1, 2, 1]);
+    final engine = AwaleEngine();
+
+    final last = engine.sow(game, 3);
+    final gained = engine.capture(game, last);
+
+    expect(gained, 7);
+    expect(game.south.capturedSeeds, 7);
+    expect(game.board.sublist(3, 9), [0, 4, 3, 0, 0, 0]);
   });
 }

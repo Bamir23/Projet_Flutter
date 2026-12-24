@@ -21,4 +21,20 @@ class AwaleEngine {
 
     return current;
   }
+
+  /// Capture à partir du dernier trou servi et renvoie le nombre de graines prises.
+  int capture(GameState state, int last) {
+    int hole = last;
+    int gained = 0;
+
+    while (state.opponent.ownsHole(hole) &&
+        (state.board[hole] == 2 || state.board[hole] == 3)) {
+      gained += state.board[hole];
+      state.board[hole] = 0;
+      hole--;
+    }
+
+    state.currentPlayer.capturedSeeds += gained;
+    return gained;
+  }
 }
