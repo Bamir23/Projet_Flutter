@@ -24,16 +24,30 @@ class AwaleEngine {
 
   /// Capture à partir du dernier trou servi et renvoie le nombre de graines prises.
   int capture(GameState state, int last) {
+    final opponent = state.opponent;
+    final List<int> targets = [];
     int hole = last;
     int gained = 0;
 
-    while (state.opponent.ownsHole(hole) &&
+    // 1. Repérer les trous de la rafle, sans les vider.
+    while (opponent.ownsHole(hole) &&
         (state.board[hole] == 2 || state.board[hole] == 3)) {
+      targets.add(hole);
       gained += state.board[hole];
-      state.board[hole] = 0;
       hole--;
     }
 
+    // 2. Compter toutes les graines de l'adversaire.
+    final int total = state.board
+        .sublist(opponent.firstHole, opponent.lastHole + 1)
+        .fold(0, (sum, seeds) => sum + seeds);
+
+    // 3. Grand chelem : on ne capture rien.
+    if (gained == total) return 0;
+
+    for (final target in targets) {
+      state.board[target] = 0;
+    }
     state.currentPlayer.capturedSeeds += gained;
     return gained;
   }

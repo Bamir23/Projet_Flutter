@@ -9,6 +9,7 @@ GameState newGame() => GameState(
     );
 
 void main() {
+  grandSlamTests();
   captureTests();
   test('Le semis revient au trou 0 après le trou 11', () {
     final game = newGame();
@@ -48,5 +49,23 @@ void captureTests() {
     expect(gained, 7);
     expect(game.south.capturedSeeds, 7);
     expect(game.board.sublist(3, 9), [0, 4, 3, 0, 0, 0]);
+  });
+}
+
+void grandSlamTests() {
+  test('Grand chelem : rien n\'est capturé', () {
+    final game = newGame();
+    game.board.setAll(6, [2, 3, 0, 0, 0, 0]);
+
+    expect(AwaleEngine().capture(game, 7), 0);
+    expect(game.board.sublist(6), [2, 3, 0, 0, 0, 0]);
+  });
+
+  test('Il reste des graines : la capture est valable', () {
+    final game = newGame();
+    game.board.setAll(6, [2, 3, 0, 4, 0, 0]);
+
+    expect(AwaleEngine().capture(game, 7), 5);
+    expect(game.board.sublist(6), [0, 0, 0, 4, 0, 0]);
   });
 }
