@@ -1,6 +1,26 @@
 import 'game_state.dart';
+import 'player.dart';
 
 class AwaleEngine {
+  /// Joue un tour complet et renvoie le nombre de graines capturées.
+  int play(GameState state, int hole) {
+    if (state.isOver) {
+      throw StateError('La partie est terminée');
+    }
+
+    final int last = sow(state, hole);
+    final int gained = capture(state, last);
+
+    if (state.currentPlayer.capturedSeeds >= 25) {
+      state.isOver = true;
+    } else {
+      state.turn =
+          state.turn == PlayerSide.sud ? PlayerSide.nord : PlayerSide.sud;
+    }
+
+    return gained;
+  }
+
   /// Sème les graines du trou choisi et renvoie le dernier trou servi.
   int sow(GameState state, int hole) {
     if (!state.currentPlayer.ownsHole(hole) || state.board[hole] == 0) {

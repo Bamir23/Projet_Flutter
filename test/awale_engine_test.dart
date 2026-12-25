@@ -9,6 +9,7 @@ GameState newGame() => GameState(
     );
 
 void main() {
+  playTests();
   grandSlamTests();
   captureTests();
   test('Le semis revient au trou 0 après le trou 11', () {
@@ -67,5 +68,31 @@ void grandSlamTests() {
 
     expect(AwaleEngine().capture(game, 7), 5);
     expect(game.board.sublist(6), [0, 0, 0, 4, 0, 0]);
+  });
+}
+
+void playTests() {
+  test('Atteindre 25 graines termine la partie', () {
+    final game = newGame();
+    game.south.capturedSeeds = 23;
+    game.board[5] = 1;
+    game.board[6] = 2;
+
+    expect(AwaleEngine().play(game, 5), 3);
+    expect(game.south.capturedSeeds, 26);
+    expect(game.isOver, isTrue);
+    expect(game.turn, PlayerSide.sud);
+  });
+
+  test('Sous 25 graines, la main passe à Nord', () {
+    final game = newGame();
+    game.south.capturedSeeds = 20;
+    game.board[5] = 1;
+    game.board[6] = 1;
+
+    expect(AwaleEngine().play(game, 5), 2);
+    expect(game.south.capturedSeeds, 22);
+    expect(game.isOver, isFalse);
+    expect(game.turn, PlayerSide.nord);
   });
 }
