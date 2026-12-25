@@ -7,6 +7,9 @@ class AwaleEngine {
     if (state.isOver) {
       throw StateError('La partie est terminée');
     }
+    if (!legalMoves(state).contains(hole)) {
+      throw ArgumentError('Coup interdit');
+    }
 
     final int last = sow(state, hole);
     final int gained = capture(state, last);
@@ -16,9 +19,39 @@ class AwaleEngine {
     } else {
       state.turn =
           state.turn == PlayerSide.sud ? PlayerSide.nord : PlayerSide.sud;
+      if (legalMoves(state).isEmpty) {
+        _collectRemaining(state);
+      }
     }
 
     return gained;
+  }
+
+  /// Les trous que le joueur actuel a le droit de jouer.
+  List<int> legalMoves(GameState state) {
+    if (state.isOver) return [];
+
+    final player = state.currentPlayer;
+    final bool mustFeed = _seedsInRow(state, state.opponent) == 0;
+    final List<int> moves = [];
+
+    for (int hole = player.firstHole; hole <= player.lastHole; hole++) {
+      final int seeds = state.board[hole];
+      if (seeds == 0) continue;
+      // Le coup reste dans ma rangée : il ne nourrit pas l'adversaire.
+      if (mustFeed && seeds <= player.lastHole - hole) continue;
+      moves.add(hole);
+    }
+
+    return moves;
+  }
+
+  /// Le gagnant, ou null si la partie continue ou s'il y a égalité.
+  Player? winner(GameState state) {
+    final int south = state.south.capturedSeeds;
+    final int north = state.north.capturedSeeds;
+    if (!state.isOver || south == north) return null;
+    return south > north ? state.south : state.north;
   }
 
   /// Sème les graines du trou choisi et renvoie le dernier trou servi.
@@ -49,7 +82,6 @@ class AwaleEngine {
     int hole = last;
     int gained = 0;
 
-    // 1. Repérer les trous de la rafle, sans les vider.
     while (opponent.ownsHole(hole) &&
         (state.board[hole] == 2 || state.board[hole] == 3)) {
       targets.add(hole);
@@ -57,18 +89,25 @@ class AwaleEngine {
       hole--;
     }
 
-    // 2. Compter toutes les graines de l'adversaire.
-    final int total = state.board
-        .sublist(opponent.firstHole, opponent.lastHole + 1)
-        .fold(0, (sum, seeds) => sum + seeds);
-
-    // 3. Grand chelem : on ne capture rien.
-    if (gained == total) return 0;
+    // Grand chelem : on ne capture rien.
+    if (gained == _seedsInRow(state, opponent)) return 0;
 
     for (final target in targets) {
       state.board[target] = 0;
     }
     state.currentPlayer.capturedSeeds += gained;
     return gained;
+  }
+
+  int _seedsInRow(GameState state, Player player) => state.board
+      .sublist(player.firstHole, player.lastHole + 1)
+      .fold(0, (sum, seeds) => sum + seeds);
+
+  /// Plus aucun coup possible : le joueur actuel prend sa rangée.
+  void _collectRemaining(GameState state) {
+    final player = state.currentPlayer;
+    player.capturedSeeds += _seedsInRow(state, player);
+    state.board.fillRange(player.firstHole, player.lastHole + 1, 0);
+    state.isOver = true;
   }
 }

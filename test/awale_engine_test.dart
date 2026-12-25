@@ -9,6 +9,7 @@ GameState newGame() => GameState(
     );
 
 void main() {
+  feedTests();
   playTests();
   grandSlamTests();
   captureTests();
@@ -94,5 +95,29 @@ void playTests() {
     expect(game.south.capturedSeeds, 22);
     expect(game.isOver, isFalse);
     expect(game.turn, PlayerSide.nord);
+  });
+}
+
+void feedTests() {
+  test('On est obligé de nourrir l\'adversaire', () {
+    final game = newGame();
+    game.board.setAll(0, [0, 0, 3, 0, 1, 4, 0, 0, 0, 0, 0, 0]);
+
+    expect(AwaleEngine().legalMoves(game), [5]);
+  });
+
+  test('Impossible de nourrir : la partie s\'arrête', () {
+    final game = newGame();
+    game.turn = PlayerSide.nord;
+    game.south.capturedSeeds = 22;
+    game.north.capturedSeeds = 23;
+    game.board.setAll(0, [0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+    final engine = AwaleEngine();
+
+    engine.play(game, 11);
+
+    expect(game.isOver, isTrue);
+    expect(game.south.capturedSeeds, 25);
+    expect(engine.winner(game), game.south);
   });
 }
