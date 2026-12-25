@@ -9,6 +9,7 @@ GameState newGame() => GameState(
     );
 
 void main() {
+  agreementTests();
   feedTests();
   playTests();
   grandSlamTests();
@@ -119,5 +120,22 @@ void feedTests() {
     expect(game.isOver, isTrue);
     expect(game.south.capturedSeeds, 25);
     expect(engine.winner(game), game.south);
+  });
+}
+
+void agreementTests() {
+  test('Arrêt d\'un commun accord avec égalité', () {
+    final game = newGame();
+    game.south.capturedSeeds = 22;
+    game.north.capturedSeeds = 21;
+    game.board.setAll(0, [0, 0, 2, 0, 0, 0, 0, 0, 3, 0, 0, 0]);
+    final engine = AwaleEngine();
+
+    engine.endByAgreement(game);
+
+    expect(game.south.capturedSeeds, 24);
+    expect(game.north.capturedSeeds, 24);
+    expect(game.isOver, isTrue);
+    expect(engine.winner(game), isNull);
   });
 }

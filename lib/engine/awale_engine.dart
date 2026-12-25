@@ -20,11 +20,20 @@ class AwaleEngine {
       state.turn =
           state.turn == PlayerSide.sud ? PlayerSide.nord : PlayerSide.sud;
       if (legalMoves(state).isEmpty) {
-        _collectRemaining(state);
+        _takeRow(state, state.currentPlayer);
+        state.isOver = true;
       }
     }
 
     return gained;
+  }
+
+  /// Les joueurs arrêtent d'un commun accord : chacun prend sa rangée.
+  void endByAgreement(GameState state) {
+    if (state.isOver) return;
+    _takeRow(state, state.south);
+    _takeRow(state, state.north);
+    state.isOver = true;
   }
 
   /// Les trous que le joueur actuel a le droit de jouer.
@@ -103,11 +112,9 @@ class AwaleEngine {
       .sublist(player.firstHole, player.lastHole + 1)
       .fold(0, (sum, seeds) => sum + seeds);
 
-  /// Plus aucun coup possible : le joueur actuel prend sa rangée.
-  void _collectRemaining(GameState state) {
-    final player = state.currentPlayer;
+  /// Le joueur ajoute les graines de sa rangée à son score.
+  void _takeRow(GameState state, Player player) {
     player.capturedSeeds += _seedsInRow(state, player);
     state.board.fillRange(player.firstHole, player.lastHole + 1, 0);
-    state.isOver = true;
   }
 }
