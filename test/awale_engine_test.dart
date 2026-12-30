@@ -9,6 +9,10 @@ GameState newGame() => GameState(
     );
 
 void main() {
+  agreementTests();
+  feedTests();
+  playTests();
+  grandSlamTests();
   captureTests();
   test('Le semis revient au trou 0 après le trou 11', () {
     final game = newGame();
@@ -48,5 +52,90 @@ void captureTests() {
     expect(gained, 7);
     expect(game.south.capturedSeeds, 7);
     expect(game.board.sublist(3, 9), [0, 4, 3, 0, 0, 0]);
+  });
+}
+
+void grandSlamTests() {
+  test('Grand chelem : rien n\'est capturé', () {
+    final game = newGame();
+    game.board.setAll(6, [2, 3, 0, 0, 0, 0]);
+
+    expect(AwaleEngine().capture(game, 7), 0);
+    expect(game.board.sublist(6), [2, 3, 0, 0, 0, 0]);
+  });
+
+  test('Il reste des graines : la capture est valable', () {
+    final game = newGame();
+    game.board.setAll(6, [2, 3, 0, 4, 0, 0]);
+
+    expect(AwaleEngine().capture(game, 7), 5);
+    expect(game.board.sublist(6), [0, 0, 0, 4, 0, 0]);
+  });
+}
+
+void playTests() {
+  test('Atteindre 25 graines termine la partie', () {
+    final game = newGame();
+    game.south.capturedSeeds = 23;
+    game.board[5] = 1;
+    game.board[6] = 2;
+
+    expect(AwaleEngine().play(game, 5), 3);
+    expect(game.south.capturedSeeds, 26);
+    expect(game.isOver, isTrue);
+    expect(game.turn, PlayerSide.sud);
+  });
+
+  test('Sous 25 graines, la main passe à Nord', () {
+    final game = newGame();
+    game.south.capturedSeeds = 20;
+    game.board[5] = 1;
+    game.board[6] = 1;
+
+    expect(AwaleEngine().play(game, 5), 2);
+    expect(game.south.capturedSeeds, 22);
+    expect(game.isOver, isFalse);
+    expect(game.turn, PlayerSide.nord);
+  });
+}
+
+void feedTests() {
+  test('On est obligé de nourrir l\'adversaire', () {
+    final game = newGame();
+    game.board.setAll(0, [0, 0, 3, 0, 1, 4, 0, 0, 0, 0, 0, 0]);
+
+    expect(AwaleEngine().legalMoves(game), [5]);
+  });
+
+  test('Impossible de nourrir : la partie s\'arrête', () {
+    final game = newGame();
+    game.turn = PlayerSide.nord;
+    game.south.capturedSeeds = 22;
+    game.north.capturedSeeds = 23;
+    game.board.setAll(0, [0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+    final engine = AwaleEngine();
+
+    engine.play(game, 11);
+
+    expect(game.isOver, isTrue);
+    expect(game.south.capturedSeeds, 25);
+    expect(engine.winner(game), game.south);
+  });
+}
+
+void agreementTests() {
+  test('Arrêt d\'un commun accord avec égalité', () {
+    final game = newGame();
+    game.south.capturedSeeds = 22;
+    game.north.capturedSeeds = 21;
+    game.board.setAll(0, [0, 0, 2, 0, 0, 0, 0, 0, 3, 0, 0, 0]);
+    final engine = AwaleEngine();
+
+    engine.endByAgreement(game);
+
+    expect(game.south.capturedSeeds, 24);
+    expect(game.north.capturedSeeds, 24);
+    expect(game.isOver, isTrue);
+    expect(engine.winner(game), isNull);
   });
 }

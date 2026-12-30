@@ -1,62 +1,99 @@
-
 import 'package:material_ui/material_ui.dart';
-import 'widgets/game_board.dart';
+
+import 'screens/game_settings.dart';
+import 'screens/result_screen.dart';
+import 'screens/rules_screen.dart';
 
 void main() {
-  runApp(const AwaleApp());
+  runApp(const MyApp());
 }
 
-class AwaleApp extends StatelessWidget {
-  const AwaleApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
       title: 'Awalé',
       theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF9B633D),
-        ),
+        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const GamePage(),
+      home: const MyHomePage(title: 'Bienvenue sur Awalé !'),
     );
   }
 }
 
-class GamePage extends StatelessWidget {
-  const GamePage({super.key});
+class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key, required this.title});
+
+  final String title;
+
+  @override
+  State<MyHomePage> createState() => _MyHomePageState();
+}
+
+class _MyHomePageState extends State<MyHomePage> {
+  int _counter = 0;
+
+  void _incrementCounter() {
+    setState(() {
+      _counter++;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF3B2314),
       appBar: AppBar(
-        title: const Text(
-          'AWALÉ',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            letterSpacing: 3,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: const Color(0xFF9B633D),
-        foregroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: Text(widget.title),
       ),
       body: Center(
-        child: GameBoard(
-          topSeeds: const [4, 4, 4, 4, 4, 4],
-          bottomSeeds: const [4, 4, 4, 4, 4, 4],
-          topScore: 0,
-          bottomScore: 0,
-          onTopHoleTap: (index) {
-            debugPrint('Case supérieure sélectionnée : $index');
-          },
-          onBottomHoleTap: (index) {
-            debugPrint('Case inférieure sélectionnée : $index');
-          },
+        child: Column(
+          mainAxisAlignment: .center,
+          children: [
+            const Text('You have pushed the button this many times:'),
+            Text(
+              '$_counter',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 32),
+            ElevatedButton.icon(
+              icon: const Icon(Icons.menu_book),
+              label: const Text('Voir les règles'),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const RulesScreen(),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.emoji_events),
+              label: const Text('Voir les résultats (exemple 28 - 20)'),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ResultScreen(
+                      scorePlayerOne: 28,
+                      scorePlayerTwo: 20,
+                      settings: GameSettings.defaultSettings,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _incrementCounter,
+        tooltip: 'Increment',
+        child: const Icon(Icons.add),
       ),
     );
   }
