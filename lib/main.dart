@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'screens/game_settings.dart';
+import 'screens/result_screen.dart';
+import 'screens/rules_screen.dart';
+
 void main() {
   runApp(const MyApp());
 }
@@ -108,6 +112,37 @@ class _MyHomePageState extends State<MyHomePage> {
             Text(
               '$_counter',
               style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 32),
+            // --- Fonctionnalités complémentaires (Louange) ---
+            ElevatedButton.icon(
+              icon: const Icon(Icons.menu_book),
+              label: const Text('Voir les règles'),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const RulesScreen(),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.emoji_events),
+              label: const Text('Voir les résultats (exemple 28 - 20)'),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ResultScreen(
+                      scorePlayerOne: 28,
+                      scorePlayerTwo: 20,
+                      settings: GameSettings.defaultSettings,
+                    ),
+                  ),
+                );
+              },
             ),
           ],
         ),
